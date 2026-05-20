@@ -1,0 +1,8 @@
+{
+    "@@locale": "ru",
+
+    "unknownErrorTitle": "Неизвестная ошибка",
+    "unknownErrorDescription": "Если ошибка повторяется, свяжитесь со службой поддержки.",
+    "serverErrorTitle": "Ошибка сервера",
+    "serverErrorDescription": "Попробуйте позже. Если ошибка сохраняется, обратитесь в поддержку."
+}
