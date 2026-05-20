@@ -18,6 +18,8 @@ class OutlinedSolidButton extends StatelessWidget {
     bool isLoading = false,
     double? fontSize,
     double? borderRadius,
+    double? height,
+    double? loaderSize,
     String? svgAsset,
     super.key,
   }) : _onTap = onTap,
@@ -27,6 +29,8 @@ class OutlinedSolidButton extends StatelessWidget {
        _isLoading = isLoading,
        _fontSize = fontSize,
        _borderRadius = borderRadius,
+       _height = height,
+       _loaderSize = loaderSize,
        _svgAsset = svgAsset;
 
   final VoidCallback _onTap;
@@ -36,6 +40,8 @@ class OutlinedSolidButton extends StatelessWidget {
   final bool _isLoading;
   final double? _fontSize;
   final double? _borderRadius;
+  final double? _height;
+  final double? _loaderSize;
   final String? _svgAsset;
 
   bool get _isTapEnabled => _isEnabled && !_isLoading;
@@ -44,35 +50,39 @@ class OutlinedSolidButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScalableTap(
       onTap: _isTapEnabled ? _onTap : null,
-      child: SizedBox(
-        height: AppSizes.outlinedSolidButtonHeight,
-        width: MediaQuery.widthOf(context),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 480),
-          curve: Curves.easeOut,
-          decoration: BoxDecoration(
-            color: _isEnabled
-                ? _colorScheme.backgroundColor
-                : AppColors.backgroundSecond,
-            borderRadius: BorderRadius.circular(
-              _borderRadius ?? AppSizes.outlinedSolidButtonBorderRadius,
+      child: AnimatedOpacity(
+        opacity: _isEnabled ? 1 : 0.6,
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOut,
+        child: SizedBox(
+          height: _height ?? AppSizes.outlinedSolidButtonHeight,
+          width: MediaQuery.widthOf(context),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 480),
+            curve: Curves.easeOut,
+            decoration: BoxDecoration(
+              color: _colorScheme.backgroundColor,
+              borderRadius: BorderRadius.circular(
+                _borderRadius ?? AppSizes.outlinedSolidButtonBorderRadius,
+              ),
+              border: _colorScheme.border,
             ),
-            border: !_isEnabled
-                ? Border.all(color: AppColors.grey, width: 1.w)
-                : null,
-          ),
-          child: AnimatedFade(
-            fadeState: _isLoading
-                ? AnimatedFadeState.showFirst
-                : AnimatedFadeState.showSecond,
-            firstChild: Center(
-              child: AppLoadingIndicator(color: _colorScheme.textColor),
-            ),
-            secondChild: _Title(
-              title: _title,
-              textColor: _isEnabled ? _colorScheme.textColor : AppColors.grey,
-              fontSize: _fontSize,
-              svgAsset: _svgAsset,
+            child: AnimatedFade(
+              fadeState: _isLoading
+                  ? AnimatedFadeState.showFirst
+                  : AnimatedFadeState.showSecond,
+              firstChild: Center(
+                child: AppLoadingIndicator(
+                  color: _colorScheme.textColor,
+                  size: _loaderSize,
+                ),
+              ),
+              secondChild: _Title(
+                title: _title,
+                textColor: _colorScheme.textColor,
+                fontSize: _fontSize,
+                svgAsset: _svgAsset,
+              ),
             ),
           ),
         ),
@@ -140,10 +150,17 @@ enum OutlinedSolidButtonColorScheme {
   light;
 
   Color get backgroundColor {
-    return [AppColors.primary, AppColors.backgroundFirst][index];
+    return [AppColors.primary, AppColors.backgroundSecond][index];
   }
 
   Color get textColor {
     return [AppColors.white, AppColors.textFirst][index];
+  }
+
+  BoxBorder? get border {
+    return [
+      null,
+      Border.all(color: AppColors.grey.withValues(alpha: 0.70), width: 1.w),
+    ][index];
   }
 }

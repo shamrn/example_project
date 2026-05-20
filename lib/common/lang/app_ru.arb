@@ -5,9 +5,11 @@
     "unknownErrorDescription": "Если ошибка повторяется, свяжитесь со службой поддержки.",
     "serverErrorTitle": "Ошибка сервера",
     "serverErrorDescription": "Попробуйте позже. Если ошибка сохраняется, обратитесь в поддержку.",
+    "noInternetErrorTitle": "Нет интернета",
+    "noInternetErrorDescription": "Проверьте подключение и попробуйте снова.",
 
     "welcomeTitle": "Pet Match",
-    "welcomeDescription": "Поможем найти породу, с которой вам будет комфортно в быту, на прогулках и дома.",
+    "welcomeDescription": "Поможем найти питомца, с которым вам будет комфортно в быту, на прогулках и дома.",
     "welcomeButtonStart": "Начать",
 
     "introTitle": "Перед подбором",
@@ -15,5 +17,38 @@
     "introFirstPoint": "Несколько простых вопросов",
     "introSecondPoint": "Сессию можно продолжить позже",
     "introThirdPoint": "Рекомендации подбираются по вашим ответам",
-    "introButtonStart": "Запустить анкету"
+    "introButtonStart": "Открыть анкету",
+
+    "questionnaireTopBarTitle": "Анкета",
+    "questionnaireProgressValue": "{value}%",
+    "@questionnaireProgressValue": {
+      "placeholders": {
+        "value": {
+          "type": "int"
+        }
+      }
+    },
+    "questionnaireQuestionCounter": "{answered} из {total}",
+    "@questionnaireQuestionCounter": {
+      "placeholders": {
+        "answered": {
+          "type": "int"
+        },
+        "total": {
+          "type": "int"
+        }
+      }
+    },
+    "questionnaireButtonNext": "Далее",
+    "questionnaireButtonSkip": "Пропустить",
+    "questionnaireButtonRetry": "Повторить",
+    "questionnaireEmptyTitle": "Нет вопроса",
+    "questionnaireEmptyDescription": "Не удалось получить следующий вопрос. Попробуйте ещё раз.",
+    "questionnaireCompletedTitle": "Анкета завершена",
+    "questionnaireCompletedDescription": "Мы анализируем ответы и подбираем рекомендации.",
+    "questionnaireDynamicOptionsHint": "Начните вводить вариант",
+    "questionnaireDynamicOptionsEmpty": "Ничего не найдено",
+    "questionnaireNoInternetErrorDescription": "Проверьте подключение к интернету и попробуйте ещё раз.",
+    "questionnaireRequiredQuestionLabel": "Обязательный вопрос",
+    "questionnaireRequiredQuestionDescription": "Ответьте на вопрос, чтобы продолжить анкету."
 }

@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 
-class RetryRequestHelper<T> {
-  const RetryRequestHelper({required int attempts, required Duration lastDelay})
-    : _attempts = attempts,
-      _lastDelay = lastDelay;
+class ApiDioRetryRequestHelper<T> {
+  const ApiDioRetryRequestHelper({
+    required int attempts,
+    required Duration lastDelay,
+  }) : _attempts = attempts,
+       _lastDelay = lastDelay;
 
   final int _attempts;
   final Duration _lastDelay;
@@ -17,7 +21,7 @@ class RetryRequestHelper<T> {
       } on DioException catch (exception) {
         lastDioException = exception;
 
-        if (attempt == _attempts - 1) {
+        if (!_isRetryAvailable(exception) || attempt == _attempts - 1) {
           rethrow;
         }
 
@@ -32,5 +36,13 @@ class RetryRequestHelper<T> {
           requestOptions: RequestOptions(),
           message: 'Request failed',
         );
+  }
+
+  bool _isRetryAvailable(DioException exception) {
+    final statusCode = exception.response?.statusCode;
+
+    if (statusCode == null) return true;
+
+    return statusCode >= HttpStatus.internalServerError;
   }
 }

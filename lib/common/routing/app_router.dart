@@ -7,5 +7,6 @@ class AppRouter extends RootStackRouter {
   List<AutoRoute> get routes => [
     AutoRoute(page: WelcomeRoute.page, initial: true),
     AutoRoute(page: IntroRoute.page),
+    AutoRoute(page: QuestionnaireRoute.page),
   ];
 }

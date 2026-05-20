@@ -6,6 +6,6 @@ final getIt = GetIt.instance;
 
 @InjectableInit()
 Future<void> initDependencies() async {
-  getIt.init();
+  await getIt.init();
   await getIt.allReady();
 }

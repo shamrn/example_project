@@ -62,4 +62,15 @@ class BottomFlashBars {
       ),
     ).show();
   }
+
+  void showNoInternetError() {
+    DefaultFlashController<void>(
+      _context,
+      builder: (context, controller) => ErrorBottomFlashBar(
+        flashController: controller,
+        title: context.locale.noInternetErrorTitle,
+        description: context.locale.noInternetErrorDescription,
+      ),
+    ).show();
+  }
 }
