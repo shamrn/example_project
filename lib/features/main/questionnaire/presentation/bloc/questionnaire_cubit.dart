@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:example_project/common/bloc/base_cubit_with_effects.dart';
 import 'package:example_project/features/common/helpers/debounce_helper.dart';
+import 'package:example_project/features/main/common/arguments/questionnaire_page_arguments.dart';
+import 'package:example_project/features/main/common/domain/repositories/questionnaire_local_session_repository.dart';
 import 'package:example_project/features/main/questionnaire/domain/models/questionnaire_answer_entity.dart';
 import 'package:example_project/features/main/questionnaire/domain/models/questionnaire_errors.dart';
 import 'package:example_project/features/main/questionnaire/domain/models/questionnaire_question_type.dart';
@@ -28,18 +30,24 @@ class QuestionnaireCubit
     required QuestionnaireSendAnswerUseCase sendAnswerUseCase,
     required QuestionnaireSkipQuestionUseCase skipQuestionUseCase,
     required QuestionnaireGetDynamicOptionsUseCase dynamicOptionsUseCase,
-  }) : _startOrResumeUseCase = startOrResumeUseCase,
+    required QuestionnaireLocalSessionRepository localSessionRepository,
+    @factoryParam QuestionnairePageArguments? arguments,
+  }) : _arguments = arguments ?? const QuestionnairePageArguments(),
+       _startOrResumeUseCase = startOrResumeUseCase,
        _restartUseCase = restartUseCase,
        _sendAnswerUseCase = sendAnswerUseCase,
        _skipQuestionUseCase = skipQuestionUseCase,
        _dynamicOptionsUseCase = dynamicOptionsUseCase,
+       _localSessionRepository = localSessionRepository,
        super(const QuestionnaireState());
 
+  final QuestionnairePageArguments _arguments;
   final QuestionnaireStartOrResumeUseCase _startOrResumeUseCase;
   final QuestionnaireRestartUseCase _restartUseCase;
   final QuestionnaireSendAnswerUseCase _sendAnswerUseCase;
   final QuestionnaireSkipQuestionUseCase _skipQuestionUseCase;
   final QuestionnaireGetDynamicOptionsUseCase _dynamicOptionsUseCase;
+  final QuestionnaireLocalSessionRepository _localSessionRepository;
 
   final _dynamicOptionsDebouncer = DebounceHelper(
     const Duration(milliseconds: 450),
@@ -49,6 +57,11 @@ class QuestionnaireCubit
 
   @override
   Future<void> onInit() async {
+    if (_arguments.forceRestart) {
+      await restart();
+      return;
+    }
+
     await startOrResume();
   }
 
@@ -60,20 +73,12 @@ class QuestionnaireCubit
   }
 
   Future<void> startOrResume() async {
-    safeEmit(
-      state.copyWith(
-        isLoading: true,
-        isEmpty: false,
-        isCompleted: false,
-        submitAction: null,
-        selectedOptionIds: [],
-        selectedDynamicOption: null,
-        dynamicOptions: [],
-        dynamicOptionsQuery: null,
-      ),
-    );
+    _emitLoadingState();
 
-    final result = await _startOrResumeUseCase.startOrResume(_externalIdPrefix);
+    final externalId = _localSessionRepository.getExternalId();
+    final result = await _startOrResumeUseCase.startOrResume(
+      externalId ?? _externalIdPrefix,
+    );
 
     result.fold(_onErrors, _onSessionLoaded);
   }
@@ -83,29 +88,19 @@ class QuestionnaireCubit
   }
 
   Future<void> restart() async {
-    safeEmit(
-      state.copyWith(
-        isLoading: true,
-        isEmpty: false,
-        isCompleted: false,
-        submitAction: null,
-        selectedOptionIds: [],
-        selectedDynamicOption: null,
-        dynamicOptions: [],
-        dynamicOptionsQuery: null,
-        question: null,
-        progress: null,
-      ),
-    );
+    _emitLoadingState();
 
-    final externalId = _buildRestartExternalId();
-    final result = await _restartUseCase.restart(externalId);
+    final result = await _restartUseCase.restart(_buildRestartExternalId());
 
     result.fold(_onErrors, _onSessionLoaded);
   }
 
-  String _buildRestartExternalId() {
-    return '$_externalIdPrefix-${DateTime.now().millisecondsSinceEpoch}';
+  void openResult() {
+    final userId = state.userId;
+
+    if (userId == null) return;
+
+    emitEffect(QuestionnaireEffect.openResult(userId));
   }
 
   void selectSingleOption(int optionId) {
@@ -154,6 +149,70 @@ class QuestionnaireCubit
     _dynamicOptionsDebouncer.run(() {
       unawaited(_loadDynamicOptions(query));
     });
+  }
+
+  Future<void> sendAnswer() async {
+    if (state.isSubmitLoading) return;
+
+    final userId = state.userId;
+    final question = state.question;
+
+    if (userId == null || question == null) return;
+
+    final answer = _buildAnswer(question);
+
+    if (answer == null) {
+      emitEffect(const QuestionnaireEffect.requiredQuestion());
+      return;
+    }
+
+    safeEmit(state.copyWith(submitAction: QuestionnaireSubmitAction.answer));
+
+    final result = await _sendAnswerUseCase.sendAnswer(
+      userId: userId,
+      answer: answer,
+    );
+
+    result.fold(_onSubmitErrors, _onSessionLoaded);
+  }
+
+  Future<void> skipQuestion() async {
+    if (state.isSubmitLoading) return;
+
+    final userId = state.userId;
+    final question = state.question;
+
+    if (userId == null || question == null) return;
+
+    safeEmit(state.copyWith(submitAction: QuestionnaireSubmitAction.skip));
+
+    final result = await _skipQuestionUseCase.skipQuestion(
+      userId: userId,
+      questionId: question.id,
+    );
+
+    result.fold(_onSubmitErrors, _onSessionLoaded);
+  }
+
+  void _emitLoadingState() {
+    safeEmit(
+      state.copyWith(
+        isLoading: true,
+        isEmpty: false,
+        isCompleted: false,
+        submitAction: null,
+        selectedOptionIds: [],
+        selectedDynamicOption: null,
+        dynamicOptions: [],
+        dynamicOptionsQuery: null,
+        question: null,
+        progress: null,
+      ),
+    );
+  }
+
+  String _buildRestartExternalId() {
+    return '$_externalIdPrefix-${DateTime.now().millisecondsSinceEpoch}';
   }
 
   Future<void> _loadDynamicOptions(String query) async {
@@ -205,49 +264,6 @@ class QuestionnaireCubit
         );
       },
     );
-  }
-
-  Future<void> sendAnswer() async {
-    if (state.isSubmitLoading) return;
-
-    final userId = state.userId;
-    final question = state.question;
-
-    if (userId == null || question == null) return;
-
-    final answer = _buildAnswer(question);
-
-    if (answer == null) {
-      emitEffect(const QuestionnaireEffect.requiredQuestion());
-      return;
-    }
-
-    safeEmit(state.copyWith(submitAction: QuestionnaireSubmitAction.answer));
-
-    final result = await _sendAnswerUseCase.sendAnswer(
-      userId: userId,
-      answer: answer,
-    );
-
-    result.fold(_onSubmitErrors, _onSessionLoaded);
-  }
-
-  Future<void> skipQuestion() async {
-    if (state.isSubmitLoading) return;
-
-    final userId = state.userId;
-    final question = state.question;
-
-    if (userId == null || question == null) return;
-
-    safeEmit(state.copyWith(submitAction: QuestionnaireSubmitAction.skip));
-
-    final result = await _skipQuestionUseCase.skipQuestion(
-      userId: userId,
-      questionId: question.id,
-    );
-
-    result.fold(_onSubmitErrors, _onSessionLoaded);
   }
 
   QuestionnaireAnswerEntity? _buildAnswer(QuestionnaireQuestionUi question) {
@@ -302,15 +318,13 @@ class QuestionnaireCubit
   }
 
   void _onSessionLoaded(QuestionnaireSessionEntity entity) {
-    final isCompleted = entity.isCompleted;
-
     safeEmit(
       state.copyWith(
         isLoading: false,
         submitAction: null,
         isDynamicOptionsLoading: false,
         isEmpty: false,
-        isCompleted: isCompleted,
+        isCompleted: entity.isCompleted,
         userId: entity.userId,
         progress: QuestionnaireProgressUi.fromEntity(entity.progress),
         question: entity.question == null
@@ -322,10 +336,6 @@ class QuestionnaireCubit
         dynamicOptionsQuery: null,
       ),
     );
-
-    if (isCompleted) {
-      emitEffect(QuestionnaireEffect.completed(entity.userId));
-    }
   }
 
   void _emitErrorsEffects(QuestionnaireErrors errors) {

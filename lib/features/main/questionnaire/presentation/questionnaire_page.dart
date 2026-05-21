@@ -1,8 +1,11 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:example_project/common/bloc/state_with_bloc_and_effects.dart';
+import 'package:example_project/common/routing/app_router.gr.dart';
 import 'package:example_project/features/common/extensions/bottom_flash_bar_extension.dart';
 import 'package:example_project/features/common/extensions/localization_extension.dart';
 import 'package:example_project/features/common/widgets/animations/animated_fade.dart';
+import 'package:example_project/features/main/common/arguments/questionnaire_page_arguments.dart';
+import 'package:example_project/features/main/common/arguments/result_page_arguments.dart';
 import 'package:example_project/features/main/questionnaire/presentation/bloc/questionnaire_cubit.dart';
 import 'package:example_project/features/main/questionnaire/presentation/bloc/questionnaire_effect.dart';
 import 'package:example_project/features/main/questionnaire/presentation/bloc/questionnaire_state.dart';
@@ -14,10 +17,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 @RoutePage()
 class QuestionnairePage extends StatefulWidget {
-  const QuestionnairePage({super.key});
+  const QuestionnairePage({QuestionnairePageArguments? arguments, super.key})
+    : _arguments = arguments;
+
+  final QuestionnairePageArguments? _arguments;
 
   @override
-  State<QuestionnairePage> createState() => _QuestionnairePageState();
+  State<QuestionnairePage> createState() =>
+      // ignore: no_logic_in_create_state
+      _QuestionnairePageState(_arguments);
 }
 
 class _QuestionnairePageState
@@ -28,6 +36,9 @@ class _QuestionnairePageState
           QuestionnaireEffect,
           QuestionnairePage
         > {
+  _QuestionnairePageState(QuestionnairePageArguments? arguments)
+    : super(paramBloc: arguments);
+
   @override
   void onEffect(BuildContext context, QuestionnaireEffect effect) =>
       switch (effect) {
@@ -42,7 +53,9 @@ class _QuestionnairePageState
           title: context.locale.questionnaireRequiredQuestionLabel,
           description: context.locale.questionnaireRequiredQuestionDescription,
         ),
-        Completed() => null,
+        OpenResult(:final userId) => context.router.replace(
+          ResultRoute(arguments: ResultPageArguments(userId: userId)),
+        ),
       };
 
   void _onTapRetry() {

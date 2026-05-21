@@ -12,5 +12,5 @@ sealed class QuestionnaireEffect with _$QuestionnaireEffect {
 
   const factory QuestionnaireEffect.requiredQuestion() = RequiredQuestion;
 
-  const factory QuestionnaireEffect.completed(int userId) = Completed;
+  const factory QuestionnaireEffect.openResult(int userId) = OpenResult;
 }

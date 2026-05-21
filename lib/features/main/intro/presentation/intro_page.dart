@@ -8,7 +8,7 @@ class IntroPage extends StatelessWidget {
   const IntroPage({super.key});
 
   void _onStartQuestionnaireTap(BuildContext context) {
-    context.router.replace(const QuestionnaireRoute());
+    context.router.replace(QuestionnaireRoute());
   }
 
   @override

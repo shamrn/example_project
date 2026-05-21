@@ -1,4 +1,4 @@
-import 'package:example_project/features/main/questionnaire/domain/repositories/questionnaire_local_session_repository.dart';
+import 'package:example_project/features/main/common/domain/repositories/questionnaire_local_session_repository.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

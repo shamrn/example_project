@@ -50,5 +50,25 @@
     "questionnaireDynamicOptionsEmpty": "Ничего не найдено",
     "questionnaireNoInternetErrorDescription": "Проверьте подключение к интернету и попробуйте ещё раз.",
     "questionnaireRequiredQuestionLabel": "Обязательный вопрос",
-    "questionnaireRequiredQuestionDescription": "Ответьте на вопрос, чтобы продолжить анкету."
+    "questionnaireRequiredQuestionDescription": "Ответьте на вопрос, чтобы продолжить анкету.",
+
+    "questionnaireCompletedResultButton": "Посмотреть результат",
+    "resultAnalyzingTitle": "Анализируем ваши ответы",
+    "resultAnalyzingDescription": "Подбираем породу, которая лучше всего совпадает с вашим образом жизни.",
+    "resultTitle": "Ваш результат",
+    "resultMainRecommendationTitle": "Основная рекомендация",
+    "resultAlternativesTitle": "Альтернативные варианты",
+    "resultRestartButton": "Начать заново",
+    "resultEmptyTitle": "Результат пока недоступен",
+    "resultEmptyDescription": "Попробуйте пройти анкету ещё раз.",
+    "resultScoreValue": "{score}%",
+    "@resultScoreValue": {
+      "placeholders": {
+        "score": {
+          "type": "int"
+        }
+      }
+    },
+    "resultRefusalTitle": "Сейчас питомец не рекомендуется",
+    "resultRefusalButton": "Начать анкету заново"
 }

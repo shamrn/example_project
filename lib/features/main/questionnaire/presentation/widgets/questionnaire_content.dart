@@ -34,7 +34,9 @@ class QuestionnaireContent extends StatelessWidget {
             selector: (state) => (isCompleted: state.isCompleted),
             builder: (_, state) {
               if (state.isCompleted) {
-                return QuestionnaireCompletedView(onRetryTap: _bloc.restart);
+                return QuestionnaireCompletedView(
+                  onResultTap: _bloc.openResult,
+                );
               }
 
               return _QuestionnaireBody(bloc: _bloc);

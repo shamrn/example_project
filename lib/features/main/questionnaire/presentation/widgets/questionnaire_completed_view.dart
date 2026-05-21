@@ -8,11 +8,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class QuestionnaireCompletedView extends StatelessWidget {
   const QuestionnaireCompletedView({
-    required VoidCallback onRetryTap,
+    required VoidCallback onResultTap,
     super.key,
-  }) : _onRetryTap = onRetryTap;
+  }) : _onResultTap = onResultTap;
 
-  final VoidCallback _onRetryTap;
+  final VoidCallback _onResultTap;
 
   @override
   Widget build(BuildContext context) {
@@ -53,8 +53,8 @@ class QuestionnaireCompletedView extends StatelessWidget {
           ),
           SizedBox(height: 28.h),
           OutlinedSolidButton(
-            title: context.locale.questionnaireButtonRetry,
-            onTap: _onRetryTap,
+            title: context.locale.questionnaireCompletedResultButton,
+            onTap: _onResultTap,
           ),
         ],
       ),

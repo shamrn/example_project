@@ -5,12 +5,12 @@ import 'package:example_project/features/common/helpers/api_dio_error_message_he
 import 'package:example_project/features/common/helpers/api_dio_exception_helper.dart';
 import 'package:example_project/features/common/helpers/api_dio_retry_request_helper.dart';
 import 'package:example_project/features/common/models/domain/result.dart';
+import 'package:example_project/features/main/common/domain/repositories/questionnaire_local_session_repository.dart';
 import 'package:example_project/features/main/questionnaire/data/data_sources/questionnaire_session_data_source.dart';
 import 'package:example_project/features/main/questionnaire/data/mappers/questionnaire_session_response_mapper.dart';
 import 'package:example_project/features/main/questionnaire/data/models/questionnaire_start_request.dart';
 import 'package:example_project/features/main/questionnaire/domain/models/questionnaire_errors.dart';
 import 'package:example_project/features/main/questionnaire/domain/models/questionnaire_session_entity.dart';
-import 'package:example_project/features/main/questionnaire/domain/repositories/questionnaire_local_session_repository.dart';
 import 'package:example_project/features/main/questionnaire/domain/repositories/questionnaire_session_repository.dart';
 import 'package:injectable/injectable.dart';
 
