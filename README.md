@@ -1,14 +1,36 @@
-# Example project
+## Архитектура
 
-A cross-platform mobile application for the "Example project" project built with the
-[Flutter framework](https://flutter.dev/).
+В проекте используется Clean Architecture.
 
-### Key Features
+## State manager
 
-#### Running the Project
-- Create a `.env` file in the `res/config/` directory. This file contains environment variables. See `res/config/.env.sample` as an example.
-- In the terminal, run: `dart run build_runner build --delete-conflicting-outputs`. This command triggers automatic code generation.
+Используется `Bloc / Cubit`.
 
-#### Code Analysis
-- Use the `code_analysis_script.sh` file to analyze the codebase.
-- Run it in the terminal with: `./code_analysis_script.sh`.
+## Паттерны
+
+Presentation:
+
+- Debounce.
+- Side effects.
+- State manager.
+- Take latest.
+
+Data:
+
+- Repository.
+- DTO / Mapper.
+
+Общие:
+
+- Singleton / Lazy Singleton.
+- Dependency Injection.
+- Functional error handling через `Result`.
+- Retry.
+
+## Дополнительно
+
+- Подключены линтеры и скрипт для автоматизации проверки кода.
+- Все тексты вынесены в локализацию.
+- UI сделан как для реального продукта: loading, empty, error, retry, content states, sentry (external logger).
+- Display mode для 120 FPS, если устройство поддерживает.
+- Написаны тесты для repository, use case и cubit.
